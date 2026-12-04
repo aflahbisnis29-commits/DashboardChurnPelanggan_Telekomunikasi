@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}About Dataset{% endblock %}
+{% block page_title %}About Dataset{% endblock %}
+{% block page_subtitle %}Informasi lengkap tentang dataset Telco Customer Churn (IBM){% endblock %}
+
+{% block content %}
+
+<div class="row g-3">
+
+    <!-- Dataset Overview -->
+    <div class="col-12 col-lg-8">
+        <div class="chart-card mb-3">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-database me-2"></i>Informasi Dataset</h6>
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="stat-mini-card">
+                        <div class="stat-mini-value text-primary">{{ "{:,}".format(dataset_info.rows) }}</div>
+                        <div class="stat-mini-label">Total Baris</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-mini-card">
+                        <div class="stat-mini-value text-info">{{ dataset_info.columns }}</div>
+                        <div class="stat-mini-label">Total Kolom</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-mini-card">
+                        <div class="stat-mini-value text-success">1</div>
+                        <div class="stat-mini-label">Target Variable</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-mini-card">
+                        <div class="stat-mini-value text-warning">{{ dataset_info.columns - 1 }}</div>
+                        <div class="stat-mini-label">Fitur Prediktor</div>
+                    </div>
+                </div>
+            </div>
+
+            <table class="table table-sm mb-0">
+                <tr><th style="width:35%">Nama Dataset</th><td>Telco Customer Churn</td></tr>
+                <tr><th>Sumber</th><td>
+                    IBM Sample Data Sets – Kaggle
+                    (<a href="https://www.kaggle.com/datasets/blastchar/telco-customer-churn" target="_blank">
+                        blastchar/telco-customer-churn
+                    </a>)
+                </td></tr>
+                <tr><th>Deskripsi</th><td>Dataset pelanggan perusahaan telekomunikasi fiktif IBM yang berisi informasi demografis, layanan yang digunakan, dan status churn.</td></tr>
+                <tr><th>Tujuan Analisis</th><td>Memprediksi dan memahami faktor-faktor yang berhubungan dengan churn pelanggan menggunakan pendekatan deskriptif dan eksploratori.</td></tr>
+                <tr><th>Dataset Aktif</th><td>{{ dataset_name }}</td></tr>
+            </table>
+        </div>
+
+        <!-- Variabel Dataset -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-list me-2"></i>Penjelasan Variabel Dataset</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-striped small">
+                    <thead class="table-dark">
+                        <tr><th>#</th><th>Variabel</th><th>Tipe</th><th>Deskripsi</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td><code>customerID</code></td><td><span class="badge bg-secondary">String</span></td><td>ID unik setiap pelanggan</td></tr>
+                        <tr><td>2</td><td><code>gender</code></td><td><span class="badge bg-info text-dark">Kategorikal</span></td><td>Jenis kelamin pelanggan (Male/Female)</td></tr>
+                        <tr><td>3</td><td><code>SeniorCitizen</code></td><td><span class="badge bg-warning text-dark">Biner</span></td><td>Status lansia (0 = Bukan, 1 = Ya)</td></tr>
+                        <tr><td>4</td><td><code>Partner</code></td><td><span class="badge bg-info text-dark">Kategorikal</span></td><td>Memiliki pasangan (Yes/No)</td></tr>
+                        <tr><td>5</td><td><code>Dependents</code></td><td><span class="badge bg-info text-dark">Kategorikal</span></td><td>Memiliki tanggungan (Yes/No)</td></tr>
+                        <tr><td>6</td><td><code>tenure</code></td><td><span class="badge bg-primary">Numerik</span></td><td>Lama berlangganan dalam bulan</td></tr>
+                        <tr><td>7</td><td><code>PhoneService</code></td><td><span class="badge bg-info text-dark">Kategorikal</span></td><td>Memiliki layanan telepon (Yes/No)</td></tr>
+                        <tr><td>8</td><td><code>MultipleLines</code></td><td><span class="badge bg-info text-dark">Kategorikal</span></td><td>Memiliki multiple lines (Yes/No/No phone service)</td></tr>
+                        <tr><td>9</td><td><code>InternetService</code></td><td><span class="badge bg-info text-dark">Kategorikal</span></td><td>Jenis layanan internet (DSL/Fiber optic/No)</td></tr>
+                        <tr><td>10</td><td><code>OnlineSecurity</code></td><td><span class="badge bg-info text-dark">Kategorikal</span></td><td>Layanan keamanan online (Yes/No/No internet service)</td></tr>
+                        <tr><td>11</td><td><code>OnlineBackup</code></td><td><span class="badge bg-info text-dark">Kategorikal</span></td><td>Layanan backup online</td></tr>
+                        <tr><td>12</td><td><code>DeviceProtection</code></td><td><span class="badge bg-info text-dark">Kategorikal</span></td><td>Layanan proteksi perangkat</td></tr>
+                        <tr><td>13</td><td><code>TechSupport</code></td><td><span class="badge bg-info text-dark">Kategorikal</span></td><td>Layanan dukungan teknis</td></tr>
+                        <tr><td>14</td><td><code>StreamingTV</code></td><td><span class="badge bg-info text-dark">Kategorikal</span></td><td>Layanan streaming TV</td></tr>
+                        <tr><td>15</td><td><code>StreamingMovies</code></td><td><span class="badge bg-info text-dark">Kategorikal</span></td><td>Layanan streaming film</td></tr>
+                        <tr><td>16</td><td><code>Contract</code></td><td><span class="badge bg-info text-dark">Kategorikal</span></td><td>Jenis kontrak (Month-to-month/One year/Two year)</td></tr>
+                        <tr><td>17</td><td><code>PaperlessBilling</code></td><td><span class="badge bg-info text-dark">Kategorikal</span></td><td>Tagihan tanpa kertas (Yes/No)</td></tr>
+                        <tr><td>18</td><td><code>PaymentMethod</code></td><td><span class="badge bg-info text-dark">Kategorikal</span></td><td>Metode pembayaran (Electronic check, Mailed check, Bank transfer, Credit card)</td></tr>
+                        <tr><td>19</td><td><code>MonthlyCharges</code></td><td><span class="badge bg-primary">Numerik</span></td><td>Biaya bulanan yang dibebankan (USD)</td></tr>
+                        <tr><td>20</td><td><code>TotalCharges</code></td><td><span class="badge bg-primary">Numerik</span></td><td>Total biaya yang sudah dibayarkan (USD)</td></tr>
+                        <tr class="table-warning">
+                            <td>21</td>
+                            <td><code>Churn</code> <i class="fa-solid fa-star text-warning ms-1"></i></td>
+                            <td><span class="badge bg-danger">Target</span></td>
+                            <td>Status churn pelanggan (Yes = Churn, No = Aktif)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Info -->
+    <div class="col-12 col-lg-4">
+        <!-- Preprocessing Pipeline -->
+        <div class="chart-card mb-3">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-gears me-2"></i>Tahapan Preprocessing</h6>
+            </div>
+            <div class="pipeline-steps">
+                <div class="pipeline-step">
+                    <div class="step-num">1</div>
+                    <div class="step-info">
+                        <strong>Load Dataset</strong>
+                        <small>Memuat CSV menggunakan Pandas</small>
+                    </div>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-num">2</div>
+                    <div class="step-info">
+                        <strong>Validasi Kolom</strong>
+                        <small>Periksa kelengkapan 21 kolom wajib</small>
+                    </div>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-num">3</div>
+                    <div class="step-info">
+                        <strong>Fix TotalCharges</strong>
+                        <small>Konversi string kosong ke NaN</small>
+                    </div>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-num">4</div>
+                    <div class="step-info">
+                        <strong>Fix Tipe Data</strong>
+                        <small>Pastikan numerik dan kategorikal sesuai</small>
+                    </div>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-num">5</div>
+                    <div class="step-info">
+                        <strong>Imputasi Missing</strong>
+                        <small>Isi NaN dengan nilai median</small>
+                    </div>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-num">6</div>
+                    <div class="step-info">
+                        <strong>Hapus Duplikat</strong>
+                        <small>Identifikasi dan hapus baris duplikat</small>
+                    </div>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-num">7</div>
+                    <div class="step-info">
+                        <strong>Trim Whitespace</strong>
+                        <small>Bersihkan spasi pada nilai string</small>
+                    </div>
+                </div>
+                <div class="pipeline-step active">
+                    <div class="step-num">✓</div>
+                    <div class="step-info">
+                        <strong>Dataset Siap</strong>
+                        <small>Siap digunakan untuk analisis</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Target Variable -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-bullseye me-2"></i>Target Variable: Churn</h6>
+            </div>
+            <p class="small text-muted mb-3">
+                Variabel <code>Churn</code> adalah variabel target utama dalam analisis ini.
+                Nilai <strong>Yes</strong> menunjukkan pelanggan telah berhenti berlangganan,
+                sementara <strong>No</strong> menunjukkan pelanggan masih aktif.
+            </p>
+            <div class="d-flex gap-2">
+                <div class="flex-grow-1 text-center p-2 rounded" style="background:#ffeaea; border:1px solid #e74c3c;">
+                    <div class="fw-bold text-danger fs-5">Yes</div>
+                    <small class="text-muted">Churn (Berhenti)</small>
+                </div>
+                <div class="flex-grow-1 text-center p-2 rounded" style="background:#e8f8f0; border:1px solid #2ecc71;">
+                    <div class="fw-bold text-success fs-5">No</div>
+                    <small class="text-muted">Aktif (Tidak Churn)</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

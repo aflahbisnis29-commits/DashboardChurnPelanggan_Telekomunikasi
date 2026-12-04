@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block title %}Churn Analysis{% endblock %}
+{% block page_title %}Churn Analysis{% endblock %}
+{% block page_subtitle %}Analisis mendalam tingkat churn berdasarkan berbagai dimensi{% endblock %}
+
+{% block content %}
+
+<!-- Filter Panel -->
+<div class="filter-panel mb-4">
+    <div class="d-flex align-items-center mb-2">
+        <i class="fa-solid fa-filter me-2 text-primary"></i>
+        <strong>Filter Analisis</strong>
+    </div>
+    <form class="row g-2">
+        <div class="col-6 col-md-3">
+            <select class="form-select form-select-sm" name="contract">
+                <option value="All" {{ 'selected' if filters.contract == 'All' }}>Semua Kontrak</option>
+                {% for opt in filter_options.get('contract', []) %}
+                    <option value="{{ opt }}" {{ 'selected' if filters.contract == opt }}>{{ opt }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-3">
+            <select class="form-select form-select-sm" name="gender">
+                <option value="All" {{ 'selected' if filters.gender == 'All' }}>Semua Gender</option>
+                {% for opt in filter_options.get('gender', []) %}
+                    <option value="{{ opt }}" {{ 'selected' if filters.gender == opt }}>{{ opt }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-3">
+            <select class="form-select form-select-sm" name="internet_service">
+                <option value="All">Semua Internet</option>
+                {% for opt in filter_options.get('internet_service', []) %}
+                    <option value="{{ opt }}" {{ 'selected' if filters.internet_service == opt }}>{{ opt }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-3">
+            <button type="submit" class="btn btn-primary btn-sm w-100">
+                <i class="fa-solid fa-magnifying-glass me-1"></i> Terapkan Filter
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Section: Contract & Payment -->
+<div class="row g-3 mb-3">
+    <div class="col-12 col-lg-6">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-file-contract me-2"></i>Churn Rate by Contract Type</h6>
+                <small class="text-muted">Persentase churn per jenis kontrak</small>
+            </div>
+            <div id="chart_contract_rate" class="chart-container"></div>
+            <!-- Summary Table -->
+            <div class="table-responsive mt-2">
+                <table class="table table-sm table-hover small">
+                    <thead><tr><th>Kontrak</th><th>Total</th><th>Churn</th><th>Churn Rate</th></tr></thead>
+                    <tbody>
+                        {% for k, v in contract_data.items() %}
+                        <tr>
+                            <td>{{ k }}</td>
+                            <td>{{ "{:,}".format(v.total) }}</td>
+                            <td>{{ "{:,}".format(v.churn) }}</td>
+                            <td>
+                                <span class="badge {{ 'bg-danger' if v.churn_rate > 30 else ('bg-warning text-dark' if v.churn_rate > 15 else 'bg-success') }}">
+                                    {{ v.churn_rate }}%
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-credit-card me-2"></i>Churn Rate by Payment Method</h6>
+                <small class="text-muted">Persentase churn per metode pembayaran</small>
+            </div>
+            <div id="chart_payment_rate" class="chart-container"></div>
+            <div class="table-responsive mt-2">
+                <table class="table table-sm table-hover small">
+                    <thead><tr><th>Metode</th><th>Total</th><th>Churn</th><th>Churn Rate</th></tr></thead>
+                    <tbody>
+                        {% for k, v in payment_data.items() %}
+                        <tr>
+                            <td>{{ k }}</td>
+                            <td>{{ "{:,}".format(v.total) }}</td>
+                            <td>{{ "{:,}".format(v.churn) }}</td>
+                            <td>
+                                <span class="badge {{ 'bg-danger' if v.churn_rate > 40 else ('bg-warning text-dark' if v.churn_rate > 20 else 'bg-success') }}">
+                                    {{ v.churn_rate }}%
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Section: Internet & Gender -->
+<div class="row g-3 mb-3">
+    <div class="col-12 col-lg-6">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-wifi me-2"></i>Churn by Internet Service</h6>
+            </div>
+            <div id="chart_internet_rate" class="chart-container"></div>
+            <div id="chart_internet_stacked" class="chart-container mt-2"></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="row g-3">
+            <div class="col-12">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h6 class="chart-title"><i class="fa-solid fa-venus-mars me-2"></i>Churn by Gender</h6>
+                    </div>
+                    <div id="chart_gender_rate" class="chart-container" style="height:200px;"></div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h6 class="chart-title"><i class="fa-solid fa-person-cane me-2"></i>Churn by Senior Citizen Status</h6>
+                    </div>
+                    <div id="chart_senior_rate" class="chart-container" style="height:200px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Section: Tenure & Monthly Charges -->
+<div class="row g-3 mb-3">
+    <div class="col-12 col-lg-6">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-clock me-2"></i>Churn Rate by Tenure Range</h6>
+                <small class="text-muted">Distribusi churn berdasarkan lama berlangganan</small>
+            </div>
+            <div id="chart_tenure_rate" class="chart-container"></div>
+            <div class="table-responsive mt-2">
+                <table class="table table-sm table-hover small">
+                    <thead><tr><th>Tenure Range</th><th>Total</th><th>Churn</th><th>Churn Rate</th></tr></thead>
+                    <tbody>
+                        {% for k, v in tenure_data.items() %}
+                        <tr>
+                            <td>{{ k }} bulan</td>
+                            <td>{{ "{:,}".format(v.total) }}</td>
+                            <td>{{ "{:,}".format(v.churn) }}</td>
+                            <td>
+                                <span class="badge {{ 'bg-danger' if v.churn_rate > 40 else ('bg-warning text-dark' if v.churn_rate > 20 else 'bg-success') }}">
+                                    {{ v.churn_rate }}%
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-dollar-sign me-2"></i>Churn Rate by Monthly Charges</h6>
+                <small class="text-muted">Distribusi churn berdasarkan rentang biaya bulanan</small>
+            </div>
+            <div id="chart_charges_rate" class="chart-container"></div>
+            <div class="table-responsive mt-2">
+                <table class="table table-sm table-hover small">
+                    <thead><tr><th>Charges Range</th><th>Total</th><th>Churn</th><th>Churn Rate</th></tr></thead>
+                    <tbody>
+                        {% for k, v in charges_data.items() %}
+                        <tr>
+                            <td>${{ k }}</td>
+                            <td>{{ "{:,}".format(v.total) }}</td>
+                            <td>{{ "{:,}".format(v.churn) }}</td>
+                            <td>
+                                <span class="badge {{ 'bg-danger' if v.churn_rate > 40 else ('bg-warning text-dark' if v.churn_rate > 20 else 'bg-success') }}">
+                                    {{ v.churn_rate }}%
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Partner & Dependents -->
+<div class="row g-3 mb-3">
+    <div class="col-12">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-people-group me-2"></i>Churn berdasarkan Partner & Dependents</h6>
+            </div>
+            <div class="row">
+                {% if partner_data %}
+                    {% for feature, feature_data in partner_data.items() %}
+                    <div class="col-12 col-md-6">
+                        <h6 class="text-center text-muted small mt-2">{{ feature }}</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover small">
+                                <thead><tr><th>Status</th><th>Total</th><th>Churn</th><th>Churn Rate</th></tr></thead>
+                                <tbody>
+                                    {% for status, v in feature_data.items() %}
+                                    <tr>
+                                        <td>{{ feature }}: <strong>{{ status }}</strong></td>
+                                        <td>{{ "{:,}".format(v.total) }}</td>
+                                        <td>{{ "{:,}".format(v.churn) }}</td>
+                                        <td>
+                                            <span class="badge {{ 'bg-danger' if v.churn_rate > 30 else ('bg-warning text-dark' if v.churn_rate > 15 else 'bg-success') }}">
+                                                {{ v.churn_rate }}%
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const charts = {{ charts | tojson | safe }};
+const cfg = { responsive: true, displayModeBar: false };
+
+Plotly.newPlot('chart_contract_rate', JSON.parse(charts.contract_rate).data, JSON.parse(charts.contract_rate).layout, cfg);
+Plotly.newPlot('chart_payment_rate', JSON.parse(charts.payment_rate).data, JSON.parse(charts.payment_rate).layout, cfg);
+Plotly.newPlot('chart_internet_rate', JSON.parse(charts.internet_rate).data, JSON.parse(charts.internet_rate).layout, cfg);
+Plotly.newPlot('chart_internet_stacked', JSON.parse(charts.stacked_internet).data, JSON.parse(charts.stacked_internet).layout, cfg);
+Plotly.newPlot('chart_gender_rate', JSON.parse(charts.gender_rate).data, JSON.parse(charts.gender_rate).layout, cfg);
+Plotly.newPlot('chart_senior_rate', JSON.parse(charts.senior_rate).data, JSON.parse(charts.senior_rate).layout, cfg);
+Plotly.newPlot('chart_tenure_rate', JSON.parse(charts.tenure_rate).data, JSON.parse(charts.tenure_rate).layout, cfg);
+Plotly.newPlot('chart_charges_rate', JSON.parse(charts.charges_rate).data, JSON.parse(charts.charges_rate).layout, cfg);
+</script>
+{% endblock %}

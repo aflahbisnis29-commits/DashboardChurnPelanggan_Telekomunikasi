@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+{% block title %}Overview Dashboard{% endblock %}
+{% block page_title %}Overview Dashboard{% endblock %}
+{% block page_subtitle %}Ringkasan analitik churn pelanggan telekomunikasi{% endblock %}
+
+{% block content %}
+
+<!-- Filter Panel -->
+<div class="filter-panel mb-4">
+    <div class="d-flex align-items-center mb-2">
+        <i class="fa-solid fa-filter me-2 text-primary"></i>
+        <strong>Filter Data</strong>
+        <small class="text-muted ms-2">– perubahan filter akan memperbarui semua KPI dan grafik secara otomatis</small>
+    </div>
+    <form id="filterForm" class="row g-2">
+        <div class="col-6 col-md-4 col-lg-2">
+            <select class="form-select form-select-sm filter-select" name="contract" id="f_contract">
+                <option value="All" {{ 'selected' if filters.contract == 'All' }}>Semua Kontrak</option>
+                {% for opt in filter_options.get('contract', []) %}
+                    <option value="{{ opt }}" {{ 'selected' if filters.contract == opt }}>{{ opt }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <select class="form-select form-select-sm filter-select" name="gender" id="f_gender">
+                <option value="All" {{ 'selected' if filters.gender == 'All' }}>Semua Gender</option>
+                {% for opt in filter_options.get('gender', []) %}
+                    <option value="{{ opt }}" {{ 'selected' if filters.gender == opt }}>{{ opt }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <select class="form-select form-select-sm filter-select" name="internet_service" id="f_internet">
+                <option value="All" {{ 'selected' if filters.internet_service == 'All' }}>Semua Internet</option>
+                {% for opt in filter_options.get('internet_service', []) %}
+                    <option value="{{ opt }}" {{ 'selected' if filters.internet_service == opt }}>{{ opt }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <select class="form-select form-select-sm filter-select" name="payment_method" id="f_payment">
+                <option value="All" {{ 'selected' if filters.payment_method == 'All' }}>Semua Pembayaran</option>
+                {% for opt in filter_options.get('payment_method', []) %}
+                    <option value="{{ opt }}" {{ 'selected' if filters.payment_method == opt }}>{{ opt }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <select class="form-select form-select-sm filter-select" name="senior_citizen" id="f_senior">
+                <option value="All" {{ 'selected' if filters.senior_citizen == 'All' }}>Semua Status</option>
+                <option value="0" {{ 'selected' if filters.senior_citizen == '0' }}>Non-Senior</option>
+                <option value="1" {{ 'selected' if filters.senior_citizen == '1' }}>Senior Citizen</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <select class="form-select form-select-sm filter-select" name="churn" id="f_churn">
+                <option value="All" {{ 'selected' if filters.churn == 'All' }}>Semua Status Churn</option>
+                <option value="Yes" {{ 'selected' if filters.churn == 'Yes' }}>Churn</option>
+                <option value="No" {{ 'selected' if filters.churn == 'No' }}>Not Churn</option>
+            </select>
+        </div>
+    </form>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4" id="kpiRow">
+
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="kpi-card kpi-primary">
+            <div class="kpi-icon"><i class="fa-solid fa-users"></i></div>
+            <div class="kpi-body">
+                <div class="kpi-value" id="kpi_total">{{ "{:,}".format(kpis.total_customers) }}</div>
+                <div class="kpi-label">Total Pelanggan</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="kpi-card kpi-danger">
+            <div class="kpi-icon"><i class="fa-solid fa-user-xmark"></i></div>
+            <div class="kpi-body">
+                <div class="kpi-value" id="kpi_churn">{{ "{:,}".format(kpis.churn_customers) }}</div>
+                <div class="kpi-label">Pelanggan Churn</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="kpi-card kpi-success">
+            <div class="kpi-icon"><i class="fa-solid fa-user-check"></i></div>
+            <div class="kpi-body">
+                <div class="kpi-value" id="kpi_active">{{ "{:,}".format(kpis.active_customers) }}</div>
+                <div class="kpi-label">Pelanggan Aktif</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="kpi-card kpi-warning">
+            <div class="kpi-icon"><i class="fa-solid fa-percent"></i></div>
+            <div class="kpi-body">
+                <div class="kpi-value" id="kpi_rate">{{ kpis.churn_rate }}%</div>
+                <div class="kpi-label">Churn Rate</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="kpi-card kpi-info">
+            <div class="kpi-icon"><i class="fa-solid fa-dollar-sign"></i></div>
+            <div class="kpi-body">
+                <div class="kpi-value" id="kpi_charges">${{ kpis.avg_monthly_charges }}</div>
+                <div class="kpi-label">Avg Monthly Charges</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="kpi-card kpi-secondary">
+            <div class="kpi-icon"><i class="fa-solid fa-clock"></i></div>
+            <div class="kpi-body">
+                <div class="kpi-value" id="kpi_tenure">{{ kpis.avg_tenure }} bln</div>
+                <div class="kpi-label">Avg Customer Tenure</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="row g-3 mb-3">
+    <div class="col-12 col-lg-5">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-chart-pie me-2"></i>Distribusi Churn vs Not Churn</h6>
+            </div>
+            <div id="chart_donut" class="chart-container"></div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-7">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-chart-bar me-2"></i>Churn berdasarkan Jenis Kontrak</h6>
+            </div>
+            <div id="chart_contract" class="chart-container"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="row g-3 mb-3">
+    <div class="col-12 col-lg-6">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-chart-line me-2"></i>Distribusi Tenure vs Churn</h6>
+            </div>
+            <div id="chart_tenure" class="chart-container"></div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-credit-card me-2"></i>Churn Rate by Payment Method</h6>
+            </div>
+            <div id="chart_payment" class="chart-container" style="height:280px;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 3 -->
+<div class="row g-3 mb-3">
+    <div class="col-12 col-lg-6">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-wifi me-2"></i>Churn berdasarkan Layanan Internet</h6>
+            </div>
+            <div id="chart_internet" class="chart-container"></div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-chart-area me-2"></i>Distribusi Monthly Charges</h6>
+            </div>
+            <div id="chart_monthly" class="chart-container"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Business Insights Summary Section -->
+<div class="chart-card mt-3">
+    <div class="chart-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h6 class="chart-title"><i class="fa-solid fa-lightbulb me-2"></i>Ringkasan Business Insights & Rekomendasi</h6>
+            <small class="text-muted">Temuan otomatis berdasarkan dataset & filter aktif (analisis deskriptif & korelasional)</small>
+        </div>
+        <a href="{{ url_for('analysis.insights') }}" class="btn btn-sm btn-outline-primary">
+            Lihat Detail Insights <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <div class="row g-3" id="dashboardInsightsRow">
+        {% for item in insights %}
+        <div class="col-12 col-md-6">
+            <div class="p-3 rounded border h-100" style="background: var(--muted); border-color: var(--border) !important;">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-{{ item.color }}"><i class="fa-solid {{ item.icon }}"></i></span>
+                    <strong class="small">{{ item.id }}. {{ item.title }}</strong>
+                </div>
+                <p class="small mb-2" style="color: var(--foreground);">{{ item.description | safe }}</p>
+                <div class="small p-2 rounded" style="background: var(--card); border-left: 3px solid var(--primary);">
+                    <strong>Rekomendasi:</strong> {{ item.recommendation }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Data grafik dari backend (JSON)
+const chartData = {
+    donut: {{ charts.donut | safe }},
+    contract: {{ charts.contract | safe }},
+    tenure: {{ charts.tenure | safe }},
+    payment: {{ charts.payment | safe }},
+    internet: {{ charts.internet | safe }},
+    monthly_charges: {{ charts.monthly_charges | safe }}
+};
+
+// Konfigurasi responsif Plotly
+const plotlyConfig = {
+    responsive: true,
+    displayModeBar: false
+};
+
+// Render semua grafik awal
+function renderCharts(data) {
+    Plotly.react('chart_donut', data.donut.data, data.donut.layout, plotlyConfig);
+    Plotly.react('chart_contract', data.contract.data, data.contract.layout, plotlyConfig);
+    Plotly.react('chart_tenure', data.tenure.data, data.tenure.layout, plotlyConfig);
+    Plotly.react('chart_payment', data.payment.data, data.payment.layout, plotlyConfig);
+    Plotly.react('chart_internet', data.internet.data, data.internet.layout, plotlyConfig);
+    Plotly.react('chart_monthly', data.monthly_charges.data, data.monthly_charges.layout, plotlyConfig);
+}
+
+renderCharts(chartData);
+
+// Update KPI dan chart melalui AJAX ketika filter berubah
+function updateDashboard() {
+    const form = document.getElementById('filterForm');
+    const params = new URLSearchParams(new FormData(form));
+
+    // Loading state
+    document.querySelectorAll('.kpi-value').forEach(el => {
+        el.style.opacity = '0.5';
+    });
+
+    fetch('/api/kpis?' + params.toString())
+        .then(r => r.json())
+        .then(response => {
+            const kpis = response.kpis;
+            const charts = response.charts;
+
+            // Update KPI values
+            document.getElementById('kpi_total').textContent = kpis.total_customers.toLocaleString('id-ID');
+            document.getElementById('kpi_churn').textContent = kpis.churn_customers.toLocaleString('id-ID');
+            document.getElementById('kpi_active').textContent = kpis.active_customers.toLocaleString('id-ID');
+            document.getElementById('kpi_rate').textContent = kpis.churn_rate + '%';
+            document.getElementById('kpi_charges').textContent = '$' + kpis.avg_monthly_charges;
+            document.getElementById('kpi_tenure').textContent = kpis.avg_tenure + ' bln';
+
+            // Restore opacity
+            document.querySelectorAll('.kpi-value').forEach(el => {
+                el.style.opacity = '1';
+            });
+
+            // Re-render charts
+            renderCharts(charts);
+
+            // Update Business Insights summary
+            if (response.insights) {
+                const container = document.getElementById('dashboardInsightsRow');
+                if (container) {
+                    container.innerHTML = response.insights.map(item => `
+                        <div class="col-12 col-md-6">
+                            <div class="p-3 rounded border h-100" style="background: var(--muted); border-color: var(--border) !important;">
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="badge bg-${item.color}"><i class="fa-solid ${item.icon}"></i></span>
+                                    <strong class="small">${item.id}. ${item.title}</strong>
+                                </div>
+                                <p class="small mb-2" style="color: var(--foreground);">${item.description}</p>
+                                <div class="small p-2 rounded" style="background: var(--card); border-left: 3px solid var(--primary);">
+                                    <strong>Rekomendasi:</strong> ${item.recommendation}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+        })
+        .catch(err => {
+            console.error('Error mengambil data:', err);
+            document.querySelectorAll('.kpi-value').forEach(el => {
+                el.style.opacity = '1';
+            });
+        });
+}
+
+// Pasang event listener pada semua select filter
+document.querySelectorAll('.filter-select').forEach(select => {
+    select.addEventListener('change', updateDashboard);
+});
+</script>
+{% endblock %}

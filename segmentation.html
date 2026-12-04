@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Customer Segmentation{% endblock %}
+{% block page_title %}Customer Segmentation{% endblock %}
+{% block page_subtitle %}Segmentasi pelanggan berdasarkan tenure, biaya bulanan, dan jenis kontrak{% endblock %}
+
+{% block content %}
+
+<!-- Segmentation Rules Info -->
+<div class="alert alert-info d-flex align-items-start mb-4">
+    <i class="fa-solid fa-circle-info me-3 mt-1 fs-5"></i>
+    <div>
+        <strong>Aturan Segmentasi Dataset Ini</strong><br>
+        <small>
+            <b>Tenure:</b> New (0-12 bln) | Medium (13-36 bln) | Loyal (&gt;36 bln) &nbsp;|&nbsp;
+            <b>Charges:</b> Low (≤33 persen. terbawah) | Medium | High (&gt;67 persen. teratas) &nbsp;|&nbsp;
+            <b>Contract:</b> Month-to-month | One year | Two year
+        </small>
+    </div>
+</div>
+
+<!-- Tenure Segmentation -->
+<div class="row g-3 mb-3">
+    <div class="col-12">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-clock me-2"></i>Segmentasi berdasarkan Tenure</h6>
+                <small class="text-muted">Lama berlangganan pelanggan</small>
+            </div>
+            <div class="row align-items-center">
+                <div class="col-12 col-lg-5">
+                    <div id="chart_tenure_seg" class="chart-container"></div>
+                </div>
+                <div class="col-12 col-lg-7">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Segmen</th>
+                                    <th class="text-center">Jumlah</th>
+                                    <th class="text-center">Churn</th>
+                                    <th class="text-center">Churn Rate</th>
+                                    <th>Distribusi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set total_tenure = namespace(val=0) %}
+                                {% for seg, v in tenure_seg.items() %}
+                                    {% set total_tenure.val = total_tenure.val + v.count %}
+                                {% endfor %}
+                                {% for seg, v in tenure_seg.items() %}
+                                <tr>
+                                    <td>
+                                        <span class="badge-segment
+                                            {{ 'bg-info' if 'New' in seg else ('bg-primary' if 'Medium' in seg else 'bg-success') }}">
+                                            {{ seg }}
+                                        </span>
+                                    </td>
+                                    <td class="text-center fw-bold">{{ "{:,}".format(v.count) }}</td>
+                                    <td class="text-center text-danger">{{ "{:,}".format(v.churn) }}</td>
+                                    <td class="text-center">
+                                        <span class="badge {{ 'bg-danger' if v.churn_rate > 40 else ('bg-warning text-dark' if v.churn_rate > 20 else 'bg-success') }}">
+                                            {{ v.churn_rate }}%
+                                        </span>
+                                    </td>
+                                    <td style="width:120px;">
+                                        <div class="progress" style="height:8px;">
+                                            <div class="progress-bar bg-primary"
+                                                 style="width: {{ (v.count / total_tenure.val * 100) | round(1) }}%"></div>
+                                        </div>
+                                        <small class="text-muted">{{ (v.count / total_tenure.val * 100) | round(1) }}%</small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charges Segmentation -->
+<div class="row g-3 mb-3">
+    <div class="col-12">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-dollar-sign me-2"></i>Segmentasi berdasarkan Monthly Charges</h6>
+                <small class="text-muted">Biaya bulanan pelanggan</small>
+            </div>
+            <div class="row align-items-center">
+                <div class="col-12 col-lg-5">
+                    <div id="chart_charges_seg" class="chart-container"></div>
+                </div>
+                <div class="col-12 col-lg-7">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Segmen Biaya</th>
+                                    <th class="text-center">Jumlah</th>
+                                    <th class="text-center">Churn</th>
+                                    <th class="text-center">Churn Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set total_charges = namespace(val=0) %}
+                                {% for seg, v in charges_seg.items() %}
+                                    {% set total_charges.val = total_charges.val + v.count %}
+                                {% endfor %}
+                                {% for seg, v in charges_seg.items() %}
+                                <tr>
+                                    <td><span class="badge bg-secondary">{{ seg }}</span></td>
+                                    <td class="text-center fw-bold">{{ "{:,}".format(v.count) }}</td>
+                                    <td class="text-center text-danger">{{ "{:,}".format(v.churn) }}</td>
+                                    <td class="text-center">
+                                        <span class="badge {{ 'bg-danger' if v.churn_rate > 40 else ('bg-warning text-dark' if v.churn_rate > 20 else 'bg-success') }}">
+                                            {{ v.churn_rate }}%
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contract Segmentation -->
+<div class="row g-3 mb-3">
+    <div class="col-12">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-file-contract me-2"></i>Segmentasi berdasarkan Jenis Kontrak</h6>
+            </div>
+            <div class="row align-items-center">
+                <div class="col-12 col-lg-5">
+                    <div id="chart_contract_seg" class="chart-container"></div>
+                </div>
+                <div class="col-12 col-lg-7">
+                    <!-- Segment Cards -->
+                    <div class="row g-2">
+                        {% for contract, v in contract_seg.items() %}
+                        <div class="col-12 col-md-4">
+                            <div class="segment-card">
+                                <div class="segment-icon">
+                                    <i class="fa-solid fa-file-contract"></i>
+                                </div>
+                                <div class="segment-name">{{ contract }}</div>
+                                <div class="segment-count">{{ "{:,}".format(v.count) }}</div>
+                                <div class="segment-label">pelanggan</div>
+                                <div class="segment-churn-rate {{ 'text-danger' if v.churn_rate > 30 else ('text-warning' if v.churn_rate > 15 else 'text-success') }}">
+                                    {{ v.churn_rate }}% churn rate
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const charts = {{ charts | tojson | safe }};
+const cfg = { responsive: true, displayModeBar: false };
+
+Plotly.newPlot('chart_tenure_seg', JSON.parse(charts.tenure_seg).data, JSON.parse(charts.tenure_seg).layout, cfg);
+Plotly.newPlot('chart_charges_seg', JSON.parse(charts.charges_seg).data, JSON.parse(charts.charges_seg).layout, cfg);
+Plotly.newPlot('chart_contract_seg', JSON.parse(charts.contract_seg).data, JSON.parse(charts.contract_seg).layout, cfg);
+</script>
+{% endblock %}

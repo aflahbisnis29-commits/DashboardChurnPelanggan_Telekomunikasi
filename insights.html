@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Business Insights{% endblock %}
+{% block page_title %}Business Insights{% endblock %}
+{% block page_subtitle %}Temuan analitik dan rekomendasi strategi bisnis berbasis data{% endblock %}
+
+{% block content %}
+
+<div class="alert alert-secondary mb-4">
+    <i class="fa-solid fa-circle-info me-2"></i>
+    <strong>Catatan Metodologi:</strong>
+    Insight berikut bersifat <em>deskriptif dan korelasional</em>. Angka-angka yang ditampilkan
+    <strong>berhubungan dengan</strong> kondisi tertentu, bukan merupakan hubungan kausal langsung.
+    Seluruh insight dihitung secara dinamis dari dataset aktif.
+</div>
+
+<!-- Filter untuk insights -->
+<div class="filter-panel mb-4">
+    <form class="row g-2">
+        <div class="col-md-3">
+            <select class="form-select form-select-sm" name="contract">
+                <option value="All">Semua Kontrak</option>
+                {% for opt in filter_options.get('contract', []) %}
+                    <option value="{{ opt }}" {{ 'selected' if filters.contract == opt }}>{{ opt }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select form-select-sm" name="gender">
+                <option value="All">Semua Gender</option>
+                {% for opt in filter_options.get('gender', []) %}
+                    <option value="{{ opt }}" {{ 'selected' if filters.gender == opt }}>{{ opt }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select form-select-sm" name="internet_service">
+                <option value="All">Semua Internet</option>
+                {% for opt in filter_options.get('internet_service', []) %}
+                    <option value="{{ opt }}" {{ 'selected' if filters.internet_service == opt }}>{{ opt }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary btn-sm w-100">
+                <i class="fa-solid fa-rotate me-1"></i> Perbarui Insights
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Insight Cards -->
+{% for insight in insights %}
+<div class="insight-card mb-4">
+    <div class="insight-header insight-{{ insight.color }}">
+        <div class="insight-icon">
+            <i class="fa-solid {{ insight.icon }}"></i>
+        </div>
+        <div>
+            <h5 class="insight-title mb-1">Insight {{ insight.id }}: {{ insight.title }}</h5>
+            <small class="opacity-75">Berdasarkan analisis dataset aktif</small>
+        </div>
+    </div>
+    <div class="insight-body">
+        <div class="row">
+            <div class="col-12 col-lg-6">
+                <!-- Deskripsi Insight -->
+                <div class="insight-description mb-3">
+                    <h6><i class="fa-solid fa-chart-line me-2 text-primary"></i>Temuan Analisis</h6>
+                    <p class="mb-0">{{ insight.description | safe }}</p>
+                </div>
+
+                <!-- Data Pendukung -->
+                {% if insight.data %}
+                <div class="insight-data mb-3">
+                    <h6><i class="fa-solid fa-table me-2 text-secondary"></i>Data Pendukung</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered small">
+                            <thead class="table-light">
+                                <tr>
+                                    {% if insight.chart_type == 'bar' %}
+                                        <th>Kategori</th><th>Churn Rate (%)</th>
+                                    {% elif insight.chart_type == 'comparison' %}
+                                        <th>Kelompok</th><th>Nilai</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if insight.chart_type == 'bar' %}
+                                    {% for key, val in insight.data.items() %}
+                                    <tr>
+                                        <td>{{ key }}</td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="progress flex-grow-1" style="height:8px;">
+                                                    <div class="progress-bar bg-danger" style="width:{{ [val, 100]|min }}%"></div>
+                                                </div>
+                                                <span class="fw-bold">{{ val }}%</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% elif insight.chart_type == 'comparison' %}
+                                    {% for key, val in insight.data.items() %}
+                                    <tr><td>{{ key }}</td><td class="fw-bold">{{ val }}</td></tr>
+                                    {% endfor %}
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="col-12 col-lg-6">
+                <!-- Chart pendukung -->
+                {% if insight.chart_type == 'bar' and insight.id == 1 %}
+                    <div id="chart_insight_contract" style="height:220px;"></div>
+                {% elif insight.chart_type == 'bar' and insight.id == 2 %}
+                    <div id="chart_insight_payment" style="height:220px;"></div>
+                {% elif insight.id == 3 %}
+                    <div id="chart_insight_tenure" style="height:220px;"></div>
+                {% elif insight.id == 4 %}
+                    <div id="chart_insight_charges" style="height:220px;"></div>
+                {% elif insight.chart_type == 'bar' and insight.id == 5 %}
+                    <div id="chart_insight_internet" style="height:220px;"></div>
+                {% endif %}
+
+                <!-- Rekomendasi -->
+                <div class="insight-recommendation mt-2">
+                    <h6><i class="fa-solid fa-lightbulb me-2 text-warning"></i>Rekomendasi Strategi Bisnis</h6>
+                    <div class="recommendation-box">
+                        {{ insight.recommendation }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% if not insights %}
+<div class="alert alert-warning">
+    <i class="fa-solid fa-triangle-exclamation me-2"></i>
+    Tidak ada insight yang dapat dihasilkan dari dataset saat ini. Pastikan dataset sudah dimuat dengan benar.
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const charts = {{ charts | tojson | safe }};
+const cfg = { responsive: true, displayModeBar: false };
+
+try { Plotly.newPlot('chart_insight_contract', JSON.parse(charts.contract_insight).data, JSON.parse(charts.contract_insight).layout, cfg); } catch(e) {}
+try { Plotly.newPlot('chart_insight_payment', JSON.parse(charts.payment_insight).data, JSON.parse(charts.payment_insight).layout, cfg); } catch(e) {}
+try { Plotly.newPlot('chart_insight_tenure', JSON.parse(charts.tenure_insight).data, JSON.parse(charts.tenure_insight).layout, cfg); } catch(e) {}
+try { Plotly.newPlot('chart_insight_charges', JSON.parse(charts.charges_comparison).data, JSON.parse(charts.charges_comparison).layout, cfg); } catch(e) {}
+try { Plotly.newPlot('chart_insight_internet', JSON.parse(charts.internet_insight).data, JSON.parse(charts.internet_insight).layout, cfg); } catch(e) {}
+</script>
+{% endblock %}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>TelcoInsight – Laporan Analisis Churn</title>
+<style>
+  body { font-family: Arial, sans-serif; font-size: 12px; margin: 20px; color: #333; }
+  h1 { color: #0d47a1; border-bottom: 3px solid #00b4d8; padding-bottom: 8px; }
+  h2 { color: #0d47a1; margin-top: 20px; font-size: 16px; }
+  h3 { color: #333; font-size: 14px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+  .kpi-box { border: 1px solid #ddd; padding: 12px; border-radius: 6px; text-align: center; }
+  .kpi-value { font-size: 22px; font-weight: bold; color: #0d47a1; }
+  .kpi-label { font-size: 11px; color: #666; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 11px; }
+  th { background: #0d47a1; color: white; padding: 6px 8px; text-align: left; }
+  td { padding: 5px 8px; border-bottom: 1px solid #eee; }
+  tr:nth-child(even) { background: #f8f9fa; }
+  .insight-box { border: 1px solid #ddd; padding: 12px; margin: 10px 0; border-radius: 6px; border-left: 4px solid #0d47a1; }
+  .insight-title { font-weight: bold; color: #0d47a1; font-size: 13px; margin-bottom: 6px; }
+  .recommendation { background: #e8f4fd; padding: 8px; border-radius: 4px; margin-top: 6px; font-size: 11px; }
+  .footer { margin-top: 30px; border-top: 1px solid #ddd; padding-top: 10px; color: #888; font-size: 10px; text-align: center; }
+  .header-info { color: #666; font-size: 11px; margin-bottom: 20px; }
+  @media print { body { margin: 10mm; } }
+</style>
+</head>
+<body>
+
+<h1>TelcoInsight – Laporan Analisis Churn Pelanggan</h1>
+
+<div class="header-info">
+    <strong>Dataset:</strong> {{ dataset_name }} &nbsp;|&nbsp;
+    <strong>Dibuat oleh:</strong> {{ generated_by }} &nbsp;|&nbsp;
+    <strong>Tanggal:</strong> {{ generated_at }}
+</div>
+
+<!-- KPI Summary -->
+<h2>1. Ringkasan KPI Utama</h2>
+<div class="kpi-grid">
+    <div class="kpi-box">
+        <div class="kpi-value">{{ "{:,}".format(kpis.total_customers) }}</div>
+        <div class="kpi-label">Total Pelanggan</div>
+    </div>
+    <div class="kpi-box">
+        <div class="kpi-value" style="color:#e74c3c;">{{ "{:,}".format(kpis.churn_customers) }}</div>
+        <div class="kpi-label">Pelanggan Churn</div>
+    </div>
+    <div class="kpi-box">
+        <div class="kpi-value" style="color:#2ecc71;">{{ "{:,}".format(kpis.active_customers) }}</div>
+        <div class="kpi-label">Pelanggan Aktif</div>
+    </div>
+    <div class="kpi-box">
+        <div class="kpi-value" style="color:#f39c12;">{{ kpis.churn_rate }}%</div>
+        <div class="kpi-label">Churn Rate</div>
+    </div>
+    <div class="kpi-box">
+        <div class="kpi-value">${{ kpis.avg_monthly_charges }}</div>
+        <div class="kpi-label">Avg Monthly Charges</div>
+    </div>
+    <div class="kpi-box">
+        <div class="kpi-value">{{ kpis.avg_tenure }} bln</div>
+        <div class="kpi-label">Avg Tenure</div>
+    </div>
+</div>
+
+<!-- Churn by Contract -->
+<h2>2. Churn berdasarkan Jenis Kontrak</h2>
+<table>
+    <thead><tr><th>Jenis Kontrak</th><th>Total</th><th>Churn</th><th>Churn Rate</th></tr></thead>
+    <tbody>
+        {% for k, v in contract_data.items() %}
+        <tr>
+            <td>{{ k }}</td>
+            <td>{{ "{:,}".format(v.total) }}</td>
+            <td>{{ "{:,}".format(v.churn) }}</td>
+            <td>{{ v.churn_rate }}%</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Churn by Payment -->
+<h2>3. Churn berdasarkan Metode Pembayaran</h2>
+<table>
+    <thead><tr><th>Metode Pembayaran</th><th>Total</th><th>Churn</th><th>Churn Rate</th></tr></thead>
+    <tbody>
+        {% for k, v in payment_data.items() %}
+        <tr>
+            <td>{{ k }}</td>
+            <td>{{ "{:,}".format(v.total) }}</td>
+            <td>{{ "{:,}".format(v.churn) }}</td>
+            <td>{{ v.churn_rate }}%</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Churn by Internet -->
+<h2>4. Churn berdasarkan Layanan Internet</h2>
+<table>
+    <thead><tr><th>Layanan Internet</th><th>Total</th><th>Churn</th><th>Churn Rate</th></tr></thead>
+    <tbody>
+        {% for k, v in internet_data.items() %}
+        <tr>
+            <td>{{ k }}</td>
+            <td>{{ "{:,}".format(v.total) }}</td>
+            <td>{{ "{:,}".format(v.churn) }}</td>
+            <td>{{ v.churn_rate }}%</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Business Insights -->
+<h2>5. Business Insights & Rekomendasi</h2>
+{% for insight in insights %}
+<div class="insight-box">
+    <div class="insight-title">Insight {{ insight.id }}: {{ insight.title }}</div>
+    <p>{{ insight.description | striptags }}</p>
+    <div class="recommendation">
+        <strong>Rekomendasi:</strong> {{ insight.recommendation }}
+    </div>
+</div>
+{% endfor %}
+
+<div class="footer">
+    Laporan ini dibuat secara otomatis oleh TelcoInsight – Customer Churn Analytics Dashboard<br>
+    {{ generated_at }} | Analitik & Visualisasi Data
+</div>
+
+<script>
+    // Auto-print jika diakses langsung sebagai halaman print
+    if (window.location.href.includes('export/pdf')) {
+        setTimeout(() => window.print(), 500);
+    }
+</script>
+</body>
+</html>

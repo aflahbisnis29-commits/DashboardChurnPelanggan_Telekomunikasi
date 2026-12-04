@@ -1,0 +1,8 @@
+Flask>=3.0.0
+Flask-Login>=0.6.3
+Werkzeug>=3.0.0
+pandas>=2.2.0
+numpy>=1.26.0
+gunicorn>=22.0.0
+# Opsional untuk export PDF langsung di server (jika tidak terinstall, otomatis fallback ke halaman print-friendly HTML)
+# weasyprint>=62.0

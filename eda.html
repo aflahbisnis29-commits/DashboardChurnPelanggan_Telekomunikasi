@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+{% block title %}Exploratory Data Analysis{% endblock %}
+{% block page_title %}Exploratory Data Analysis{% endblock %}
+{% block page_subtitle %}Statistik deskriptif, missing values, outlier, dan distribusi data{% endblock %}
+
+{% block content %}
+
+<!-- Nav tabs EDA -->
+<ul class="nav nav-tabs eda-tabs mb-4" id="edaTabs">
+    <li class="nav-item">
+        <a class="nav-link active" data-bs-toggle="tab" href="#tab_desc">
+            <i class="fa-solid fa-table me-1"></i> Statistik Deskriptif
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="tab" href="#tab_missing">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i> Missing Values
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="tab" href="#tab_outlier">
+            <i class="fa-solid fa-crosshairs me-1"></i> Outlier Detection
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="tab" href="#tab_corr">
+            <i class="fa-solid fa-diagram-project me-1"></i> Correlation Matrix
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="tab" href="#tab_dist">
+            <i class="fa-solid fa-chart-area me-1"></i> Distribution Analysis
+        </a>
+    </li>
+</ul>
+
+<div class="tab-content">
+
+    <!-- Tab 1: Statistik Deskriptif -->
+    <div class="tab-pane fade show active" id="tab_desc">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-calculator me-2"></i>Statistik Deskriptif Variabel Numerik</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle small">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Variabel</th>
+                            <th class="text-center">Count</th>
+                            <th class="text-center">Mean</th>
+                            <th class="text-center">Median</th>
+                            <th class="text-center">Mode</th>
+                            <th class="text-center">Std Dev</th>
+                            <th class="text-center">Min</th>
+                            <th class="text-center">Max</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for col, stats in desc_stats.items() %}
+                        <tr>
+                            <td><span class="badge bg-primary">{{ col }}</span></td>
+                            <td class="text-center">{{ "{:,}".format(stats.count) }}</td>
+                            <td class="text-center">{{ stats.mean }}</td>
+                            <td class="text-center">{{ stats.median }}</td>
+                            <td class="text-center">{{ stats.mode }}</td>
+                            <td class="text-center">{{ stats.std }}</td>
+                            <td class="text-center">{{ stats.min }}</td>
+                            <td class="text-center">{{ stats.max }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Duplicate Report -->
+        <div class="chart-card mt-3">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-clone me-2"></i>Laporan Data Duplikat</h6>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="stat-mini-card">
+                        <div class="stat-mini-value">{{ "{:,}".format(dup_report.total_rows) }}</div>
+                        <div class="stat-mini-label">Total Baris</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-mini-card {{ 'border-danger' if dup_report.duplicate_count > 0 else 'border-success' }}">
+                        <div class="stat-mini-value {{ 'text-danger' if dup_report.duplicate_count > 0 else 'text-success' }}">
+                            {{ dup_report.duplicate_count }}
+                        </div>
+                        <div class="stat-mini-label">Baris Duplikat</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-mini-card">
+                        <div class="stat-mini-value">{{ dup_report.duplicate_pct }}%</div>
+                        <div class="stat-mini-label">Persentase Duplikat</div>
+                    </div>
+                </div>
+            </div>
+            {% if dup_report.duplicate_count == 0 %}
+            <div class="alert alert-success mt-3 mb-0">
+                <i class="fa-solid fa-circle-check me-2"></i>
+                Tidak ada data duplikat yang ditemukan. Dataset bersih.
+            </div>
+            {% else %}
+            <div class="alert alert-warning mt-3 mb-0">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                Ditemukan {{ dup_report.duplicate_count }} baris duplikat. Disarankan untuk melakukan data cleaning.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Tab 2: Missing Values -->
+    <div class="tab-pane fade" id="tab_missing">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-triangle-exclamation me-2"></i>Analisis Missing Values per Kolom</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Kolom</th>
+                            <th class="text-center">Tipe Data</th>
+                            <th class="text-center">Missing Count</th>
+                            <th class="text-center">Missing %</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in missing_report %}
+                        <tr>
+                            <td><code>{{ row.column }}</code></td>
+                            <td class="text-center"><span class="badge bg-secondary">{{ row.dtype }}</span></td>
+                            <td class="text-center {{ 'text-danger fw-bold' if row.missing_count > 0 else 'text-success' }}">
+                                {{ row.missing_count }}
+                            </td>
+                            <td class="text-center">
+                                <div class="progress" style="height:8px; min-width:80px;">
+                                    <div class="progress-bar {{ 'bg-danger' if row.missing_pct > 5 else ('bg-warning' if row.missing_pct > 0 else 'bg-success') }}"
+                                         style="width: {{ [row.missing_pct, 100] | min }}%"></div>
+                                </div>
+                                <small>{{ row.missing_pct }}%</small>
+                            </td>
+                            <td>
+                                {% if row.missing_count == 0 %}
+                                    <span class="badge bg-success"><i class="fa-solid fa-check me-1"></i>Lengkap</span>
+                                {% elif row.missing_pct < 5 %}
+                                    <span class="badge bg-warning text-dark"><i class="fa-solid fa-exclamation me-1"></i>Sedikit Missing</span>
+                                {% else %}
+                                    <span class="badge bg-danger"><i class="fa-solid fa-times me-1"></i>Perlu Perhatian</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 3: Outlier -->
+    <div class="tab-pane fade" id="tab_outlier">
+        <div class="chart-card mb-3">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-box-plot me-2"></i>Boxplot Outlier Detection (IQR Method)</h6>
+                <small class="text-muted">Variabel: MonthlyCharges, TotalCharges, tenure</small>
+            </div>
+            <div id="chart_boxplot" style="height:380px;"></div>
+        </div>
+
+        <div class="row g-3">
+            {% for col, stats in outlier_report.items() %}
+            <div class="col-md-4">
+                <div class="chart-card">
+                    <h6 class="fw-bold mb-3">{{ col }}</h6>
+                    <table class="table table-sm small">
+                        <tr><td>Q1</td><td class="fw-bold">{{ stats.q1 }}</td></tr>
+                        <tr><td>Q3</td><td class="fw-bold">{{ stats.q3 }}</td></tr>
+                        <tr><td>IQR</td><td class="fw-bold">{{ stats.iqr }}</td></tr>
+                        <tr><td>Lower Bound</td><td class="fw-bold">{{ stats.lower_bound }}</td></tr>
+                        <tr><td>Upper Bound</td><td class="fw-bold">{{ stats.upper_bound }}</td></tr>
+                        <tr>
+                            <td>Outlier Count</td>
+                            <td class="fw-bold {{ 'text-danger' if stats.outlier_count > 0 else 'text-success' }}">
+                                {{ stats.outlier_count }} ({{ stats.outlier_pct }}%)
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Tab 4: Correlation -->
+    <div class="tab-pane fade" id="tab_corr">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h6 class="chart-title"><i class="fa-solid fa-diagram-project me-2"></i>Heatmap Korelasi Variabel Numerik</h6>
+                <small class="text-muted">Nilai mendekati 1 = korelasi positif kuat | mendekati -1 = korelasi negatif kuat</small>
+            </div>
+            <div id="chart_heatmap" style="height:420px;"></div>
+            <div class="alert alert-info mt-3 mb-0">
+                <i class="fa-solid fa-lightbulb me-2"></i>
+                <strong>Interpretasi:</strong>
+                TotalCharges memiliki korelasi positif yang kuat dengan tenure, karena semakin lama berlangganan,
+                total biaya yang dibayarkan semakin besar. MonthlyCharges juga berkorelasi moderat dengan TotalCharges.
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 5: Distribution -->
+    <div class="tab-pane fade" id="tab_dist">
+        <div class="row g-3">
+            <div class="col-12 col-lg-6">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h6 class="chart-title">Distribusi Tenure</h6>
+                    </div>
+                    <div id="chart_hist_tenure" class="chart-container"></div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-6">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h6 class="chart-title">Distribusi Monthly Charges</h6>
+                    </div>
+                    <div id="chart_hist_monthly" class="chart-container"></div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h6 class="chart-title">Distribusi Total Charges</h6>
+                    </div>
+                    <div id="chart_hist_total" class="chart-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const charts = {{ charts | tojson | safe }};
+const cfg = { responsive: true, displayModeBar: false };
+
+// Render chart saat tab aktif
+document.addEventListener('DOMContentLoaded', function() {
+    // Tab 1 selalu render
+    if (charts.boxplot) {
+        const bp = JSON.parse(charts.boxplot);
+        Plotly.newPlot('chart_boxplot', bp.data, bp.layout, cfg);
+    }
+
+    // Render heatmap saat tab diklik
+    document.querySelector('[href="#tab_corr"]').addEventListener('shown.bs.tab', function() {
+        const hm = JSON.parse(charts.corr_heatmap);
+        Plotly.newPlot('chart_heatmap', hm.data, hm.layout, cfg);
+    });
+
+    // Render distribusi saat tab diklik
+    document.querySelector('[href="#tab_dist"]').addEventListener('shown.bs.tab', function() {
+        Plotly.newPlot('chart_hist_tenure', JSON.parse(charts.hist_tenure).data, JSON.parse(charts.hist_tenure).layout, cfg);
+        Plotly.newPlot('chart_hist_monthly', JSON.parse(charts.hist_monthly).data, JSON.parse(charts.hist_monthly).layout, cfg);
+        Plotly.newPlot('chart_hist_total', JSON.parse(charts.hist_total).data, JSON.parse(charts.hist_total).layout, cfg);
+    });
+
+    // Render outlier tab
+    document.querySelector('[href="#tab_outlier"]').addEventListener('shown.bs.tab', function() {
+        const bp = JSON.parse(charts.boxplot);
+        Plotly.react('chart_boxplot', bp.data, bp.layout, cfg);
+    });
+});
+</script>
+{% endblock %}
